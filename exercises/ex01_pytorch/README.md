@@ -13,7 +13,7 @@
 ## Lý thuyết cần nhớ
 - **Broadcasting**: hai chiều tương thích nếu bằng nhau hoặc một bên bằng 1. `a[:, None, :] - b[None, :, :]` cho mọi cặp hiệu.
 - **Autograd**: tensor có `requires_grad=True` ghi lại đồ thị tính toán; `loss.backward()` tính gradient vào `.grad`. Nhớ `optimizer.zero_grad()` mỗi bước vì gradient cộng dồn.
-- **GLU** (Gated Linear Unit): $\text{GLU}(x) = (xW)\odot\sigma(xV)$. SwiGLU thay σ bằng SiLU (Swish): $\text{silu}(z) = z\,\sigma(z)$. Cổng nhân giúp mạng biểu đạt tương tác bậc hai, thực nghiệm tốt hơn ReLU-MLP cùng số tham số.
+- **GLU** (Gated Linear Unit): $`\text{GLU}(x) = (xW)\odot\sigma(xV)`$. SwiGLU thay σ bằng SiLU (Swish): $`\text{silu}(z) = z\,\sigma(z)`$. Cổng nhân giúp mạng biểu đạt tương tác bậc hai, thực nghiệm tốt hơn ReLU-MLP cùng số tham số.
 
 ## Chạy
 ```bash

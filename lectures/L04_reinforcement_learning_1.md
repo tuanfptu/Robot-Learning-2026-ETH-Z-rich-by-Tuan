@@ -12,54 +12,68 @@ RL vẫn học được vì nó tối ưu **kỳ vọng**. Với policy ngẫu n
 
 ## 2. Hàm giá trị và bootstrapping
 
-Tính $J(\pi)$ đòi hỏi chạy hết quỹ đạo mới biết tốt hay xấu: phải rơi xuống vực mới biết vực là xấu. Dùng tính Markov để tách tương lai khỏi quá khứ.
+Tính $`J(\pi)`$ đòi hỏi chạy hết quỹ đạo mới biết tốt hay xấu: phải rơi xuống vực mới biết vực là xấu. Dùng tính Markov để tách tương lai khỏi quá khứ.
 
-**Hàm giá trị** $V^\pi(s)$ = lợi nhuận kỳ vọng **từ trạng thái s trở đi**. $J(\pi) = \mathbb E_{s_0}[V^\pi(s_0)]$.
+**Hàm giá trị** $`V^\pi(s)`$ = lợi nhuận kỳ vọng **từ trạng thái s trở đi**. $`J(\pi) = \mathbb E_{s_0}[V^\pi(s_0)]`$.
 
 **Bootstrapping**: tách tổng vô hạn thành "bây giờ" + "tương lai chiết khấu":
-$$\sum_{t\ge0}\gamma^t r_t = r_0 + \gamma\underbrace{\sum_{t\ge1}\gamma^{t-1}r_t}_{\text{chính là } V(s_1)}$$
+```math
+\sum_{t\ge0}\gamma^t r_t = r_0 + \gamma\underbrace{\sum_{t\ge1}\gamma^{t-1}r_t}_{\text{chính là } V(s_1)}
+```
 ⇒ **phương trình Bellman kỳ vọng**:
-$$V^\pi(s) = \mathbb E_{a\sim\pi(\cdot\mid s),\ s'\sim P(\cdot\mid s,a)}\big[r(s,a) + \gamma V^\pi(s')\big]$$
+```math
+V^\pi(s) = \mathbb E_{a\sim\pi(\cdot\mid s),\ s'\sim P(\cdot\mid s,a)}\big[r(s,a) + \gamma V^\pi(s')\big]
+```
 Biến bài toán tầm vô hạn thành **đệ quy một bước**.
 
 ## 3. Tối ưu
 
-$V^*(s) = \max_\pi V^\pi(s)$: trần mà bất kỳ policy nào đạt được từ s. Có $V^*$ thì hành động tối ưu chỉ là **nhìn trước một bước một cách tham lam**:
-$$\pi^*(s) = \arg\max_a \mathbb E_{s'}\big[r(s,a) + \gamma V^*(s')\big]$$
+$`V^*(s) = \max_\pi V^\pi(s)`$: trần mà bất kỳ policy nào đạt được từ s. Có $`V^*`$ thì hành động tối ưu chỉ là **nhìn trước một bước một cách tham lam**:
+```math
+\pi^*(s) = \arg\max_a \mathbb E_{s'}\big[r(s,a) + \gamma V^*(s')\big]
+```
 
 ## 4. Value iteration
 
-1. Khởi tạo $V_0(s) = 0$.
-2. Lặp đến khi $\max_s|V_{k+1}(s) - V_k(s)| < \epsilon$:
-$$V_{k+1}(s) \leftarrow \max_a\Big[r(s,a) + \gamma\sum_{s'}P(s'\mid s,a)V_k(s')\Big]$$
-3. Trích $\pi^*(s) = \arg\max_a[\dots]$.
+1. Khởi tạo $`V_0(s) = 0`$.
+2. Lặp đến khi $`\max_s|V_{k+1}(s) - V_k(s)| < \epsilon`$:
+```math
+V_{k+1}(s) \leftarrow \max_a\Big[r(s,a) + \gamma\sum_{s'}P(s'\mid s,a)V_k(s')\Big]
+```
+3. Trích $`\pi^*(s) = \arg\max_a[\dots]`$.
 
 Hội tụ nhờ **toán tử Bellman là ánh xạ co** (hệ số γ). Trên gridworld (đích +1, ô nguy hiểm −1, tác tử đi đúng hướng 80%, lệch hai bên 10%/10%), giá trị **lan ngược** từ đích ra từng ô một: quy hoạch động thuần túy.
 
-Giới hạn: **cần mô hình động lực học**; quét mọi trạng thái, $O(|S|^2|A|)$ mỗi vòng; chỉ dùng được khi không gian trạng thái **rời rạc và nhỏ**.
+Giới hạn: **cần mô hình động lực học**; quét mọi trạng thái, $`O(|S|^2|A|)`$ mỗi vòng; chỉ dùng được khi không gian trạng thái **rời rạc và nhỏ**.
 
 ## 5. Policy evaluation và policy iteration
 
 **Đánh giá policy** (policy có sẵn tốt cỡ nào?): thay max bằng kỳ vọng theo π:
-$$V_{k+1}(s) \leftarrow \sum_a \pi(a\mid s)\Big[r(s,a) + \gamma\sum_{s'}P(s'\mid s,a)V_k(s')\Big]$$
+```math
+V_{k+1}(s) \leftarrow \sum_a \pi(a\mid s)\Big[r(s,a) + \gamma\sum_{s'}P(s'\mid s,a)V_k(s')\Big]
+```
 
 **Policy iteration** xen kẽ:
-- Đánh giá $V^{\pi_j}$ (lặp đến hội tụ).
-- Cải thiện: $\pi_{j+1}(s) = \arg\max_a[r + \gamma\sum P V^{\pi_j}]$.
+- Đánh giá $`V^{\pi_j}`$ (lặp đến hội tụ).
+- Cải thiện: $`\pi_{j+1}(s) = \arg\max_a[r + \gamma\sum P V^{\pi_j}]`$.
 
 Chắc chắn hội tụ (số policy tất định hữu hạn, mỗi bước cải thiện ngặt).
 
 ## 6. Hàm Q: "nuốt" mô hình vào trong
 
 Hành động theo V cần mô hình **lúc chạy** để thử mọi cặp (s, a), chậm với robot tần số cao. **Hàm Q** đưa kỳ vọng chuyển trạng thái vào lúc huấn luyện:
-$$Q^*(s,a) = r(s,a) + \gamma\,\mathbb E_{s'}\big[\max_{a'}Q^*(s',a')\big], \qquad V^*(s) = \max_a Q^*(s,a)$$
-Lúc chạy chỉ cần $\pi^*(s) = \arg\max_a Q^*(s,a)$, **không cần mô hình**. Đổi lại Q có nhiều chiều hơn (phụ thuộc cả a).
+```math
+Q^*(s,a) = r(s,a) + \gamma\,\mathbb E_{s'}\big[\max_{a'}Q^*(s',a')\big], \qquad V^*(s) = \max_a Q^*(s,a)
+```
+Lúc chạy chỉ cần $`\pi^*(s) = \arg\max_a Q^*(s,a)`$, **không cần mô hình**. Đổi lại Q có nhiều chiều hơn (phụ thuộc cả a).
 
 ## 7. Q-learning: không cần mô hình cả lúc huấn luyện
 
-Thay kỳ vọng bằng **một mẫu kinh nghiệm** $(s_t, a_t, r_t, s_{t+1})$:
-$$Q(s_t,a_t) \leftarrow (1-\alpha)\,Q(s_t,a_t) + \alpha\big[\underbrace{r_t + \gamma\max_a Q(s_{t+1},a)}_{\text{TD target}}\big]$$
-(nếu $s_{t+1}$ là trạng thái kết thúc thì target chỉ là $r_t$). Thế giới đóng vai trò mô phỏng của chính nó. Khám phá bằng **ε-greedy**.
+Thay kỳ vọng bằng **một mẫu kinh nghiệm** $`(s_t, a_t, r_t, s_{t+1})`$:
+```math
+Q(s_t,a_t) \leftarrow (1-\alpha)\,Q(s_t,a_t) + \alpha\big[\underbrace{r_t + \gamma\max_a Q(s_{t+1},a)}_{\text{TD target}}\big]
+```
+(nếu $`s_{t+1}`$ là trạng thái kết thúc thì target chỉ là $`r_t`$). Thế giới đóng vai trò mô phỏng của chính nó. Khám phá bằng **ε-greedy**.
 
 ### Off-policy và on-policy
 
@@ -67,40 +81,46 @@ Dữ liệu do policy nào thu có quan trọng không? **Không**, với Q-lear
 
 | | Target | Ý nghĩa |
 |---|---|---|
-| Q-learning (off-policy) | $r + \gamma\max_{a'}Q(s',a')$ | "tốt nhất tôi có thể làm tiếp" |
-| SARSA (on-policy) | $r + \gamma Q(s',a')$, $a'$ là hành động thực sự chọn | "điều tôi sẽ thực sự làm tiếp" |
+| Q-learning (off-policy) | $`r + \gamma\max_{a'}Q(s',a')`$ | "tốt nhất tôi có thể làm tiếp" |
+| SARSA (on-policy) | $`r + \gamma Q(s',a')`$, $`a'`$ là hành động thực sự chọn | "điều tôi sẽ thực sự làm tiếp" |
 
 **CliffWalking**: Q-learning học đường tối ưu sát mép vực (nhưng khi còn khám phá ε thì hay rơi); SARSA học đường **an toàn** xa vực vì nó tính cả lỗi khám phá của chính mình.
 
 ## 8. Deep RL rời rạc: DQN
 
-**Lời nguyền số chiều**: một chồng 4 khung hình Atari 84×84 có $256^{84\times84\times4}$ trạng thái, không thể lập bảng. **DQN** (Mnih et al. 2013/2015): thay bảng Q bằng CNN, đầu vào là pixel, đầu ra là vector Q cho mỗi hành động rời rạc. Thuật toán + kiến trúc + siêu tham số duy nhất học được **49 game Atari** từ pixel.
+**Lời nguyền số chiều**: một chồng 4 khung hình Atari 84×84 có $`256^{84\times84\times4}`$ trạng thái, không thể lập bảng. **DQN** (Mnih et al. 2013/2015): thay bảng Q bằng CNN, đầu vào là pixel, đầu ra là vector Q cho mỗi hành động rời rạc. Thuật toán + kiến trúc + siêu tham số duy nhất học được **49 game Atari** từ pixel.
 
 Hai sáng kiến then chốt:
 1. **Experience replay**: lưu chuyển tiếp vào buffer, lấy minibatch ngẫu nhiên ⇒ phá tương quan thời gian (gần i.i.d.), tái dùng mỗi mẫu nhiều lần.
-2. **Target network trễ** $\theta^-$: nếu target và dự đoán cùng thay đổi mỗi bước thì mất ổn định. Giữ một bản sao đóng băng:
-$$L(\theta) = \mathbb E_{\mathcal D}\Big[\big(r + \gamma\max_{a'}Q(s',a';\theta^-) - Q(s,a;\theta)\big)^2\Big]$$
-cập nhật $\theta^-$ chậm (trung bình động) hoặc định kỳ ($\theta^-\leftarrow\theta$ mỗi N bước).
+2. **Target network trễ** $`\theta^-`$: nếu target và dự đoán cùng thay đổi mỗi bước thì mất ổn định. Giữ một bản sao đóng băng:
+```math
+L(\theta) = \mathbb E_{\mathcal D}\Big[\big(r + \gamma\max_{a'}Q(s',a';\theta^-) - Q(s,a;\theta)\big)^2\Big]
+```
+cập nhật $`\theta^-`$ chậm (trung bình động) hoặc định kỳ ($`\theta^-\leftarrow\theta`$ mỗi N bước).
 
 **Thiên lệch ước lượng quá cao**: max của các ước lượng nhiễu ≥ max của giá trị thật. **Double DQN**: mạng online *chọn*, mạng target *đánh giá*:
-$$y = r + \gamma\,Q\big(s', \arg\max_{a'}Q(s',a';\theta);\ \theta^-\big)$$
+```math
+y = r + \gamma\,Q\big(s', \arg\max_{a'}Q(s',a';\theta);\ \theta^-\big)
+```
 
 ## 9. Hành động liên tục: ba con đường
 
-Robot có hành động liên tục, ví dụ $a = [\tau_1,\dots,\tau_7]\in\mathbb R^7$, không argmax được trên tập vô hạn.
+Robot có hành động liên tục, ví dụ $`a = [\tau_1,\dots,\tau_7]\in\mathbb R^7`$, không argmax được trên tập vô hạn.
 
 **(1) Rời rạc hóa**: chia lưới rồi dùng DQN. Đơn giản nhưng tăng **mũ** theo số DoF. Trường hợp đặc biệt thông minh: **rời rạc theo không gian ảnh** (Zeng et al. 2018, *Learning Synergies between Pushing and Grasping*): mạng tích chập toàn phần trên bản đồ độ cao RGB-D → **bản đồ Q dày đặc** (một Q mỗi pixel × 16 góc xoay). Robot tự **khám phá ra việc đẩy trước khi gắp** (tách vật khỏi đống lộn xộn) chỉ từ thưởng.
 
 **(2) Lấy mẫu**: lấy N hành động ngẫu nhiên, đánh giá Q, chọn tốt nhất. Thông minh hơn: **Cross-Entropy Method (CEM)**:
-1. Lấy N mẫu $a^{(i)}\sim\mathcal N(\mu_k,\sigma_k)$.
+1. Lấy N mẫu $`a^{(i)}\sim\mathcal N(\mu_k,\sigma_k)`$.
 2. Giữ M mẫu Q cao nhất ("elite").
-3. $\mu_{k+1}, \sigma_{k+1}$ = mean, std của elite. Lặp K vòng, trả về $\mu_K$.
+3. $`\mu_{k+1}, \sigma_{k+1}`$ = mean, std của elite. Lặp K vòng, trả về $`\mu_K`$.
 
 Không cần gradient; đơn mode; tốn N×K lần chạy mạng mỗi bước điều khiển. **QT-Opt** (Kalashnikov et al. 2018): Q-learning + CEM trên robot thật, **96% gắp thành công vật lạ**, replay buffer 580k lần gắp thật từ một "trang trại" ~7 cánh tay.
 
-**(3) Học luôn argmax: DDPG** (Lillicrap et al. 2015): mạng **actor** $\mu_\phi(s)\approx\arg\max_a Q(s,a)$, chạy một lần là có hành động. **Critic** $Q(s,a;\theta)$ học bằng TD như DQN; actor học theo quy tắc chuỗi:
-$$\nabla_\phi J \approx \mathbb E_s\big[\nabla_a Q(s,a)\big|_{a=\mu_\phi(s)}\nabla_\phi\mu_\phi(s)\big]$$
-"Hỏi critic hướng nào làm Q tăng, đẩy actor về hướng đó." Khám phá: cộng nhiễu Gauss $a = \mu_\phi(s) + \epsilon$. DDPG **nổi tiếng mong manh**: nhạy siêu tham số, hay không hội tụ. (SAC ở L05 là bản kế nhiệm ổn định hơn.)
+**(3) Học luôn argmax: DDPG** (Lillicrap et al. 2015): mạng **actor** $`\mu_\phi(s)\approx\arg\max_a Q(s,a)`$, chạy một lần là có hành động. **Critic** $`Q(s,a;\theta)`$ học bằng TD như DQN; actor học theo quy tắc chuỗi:
+```math
+\nabla_\phi J \approx \mathbb E_s\big[\nabla_a Q(s,a)\big|_{a=\mu_\phi(s)}\nabla_\phi\mu_\phi(s)\big]
+```
+"Hỏi critic hướng nào làm Q tăng, đẩy actor về hướng đó." Khám phá: cộng nhiễu Gauss $`a = \mu_\phi(s) + \epsilon`$. DDPG **nổi tiếng mong manh**: nhạy siêu tham số, hay không hội tụ. (SAC ở L05 là bản kế nhiệm ổn định hơn.)
 
 ## 10. Bảng phân loại cuối bài
 
@@ -127,10 +147,10 @@ $$\nabla_\phi J \approx \mathbb E_s\big[\nabla_a Q(s,a)\big|_{a=\mu_\phi(s)}\nab
 <details><summary>Gợi ý</summary>
 
 1. Kỳ vọng theo policy ngẫu nhiên làm mượt hàm thưởng.
-2. Mô hình $P$, $R$.
+2. Mô hình $`P`$, $`R`$.
 3. Target dùng max (policy tham lam) bất kể hành vi; SARSA dùng hành động thật. Q-learning đi sát vực, SARSA đi xa.
 4. Target dịch chuyển theo từng bước gradient → dao động/phân kỳ.
-5. $\mathbb E[\max_i X_i]\ge\max_i\mathbb E[X_i]$; tách chọn và đánh giá ra hai mạng.
+5. $`\mathbb E[\max_i X_i]\ge\max_i\mathbb E[X_i]`$; tách chọn và đánh giá ra hai mạng.
 6. CEM: N×K lần chạy Q mỗi bước; DDPG: 1 lần chạy actor.
 </details>
 

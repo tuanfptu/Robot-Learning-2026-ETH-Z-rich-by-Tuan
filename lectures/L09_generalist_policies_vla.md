@@ -20,7 +20,7 @@ Teleop tốn kém cho *mỗi* tác vụ mới. Ý tưởng: **gộp các bộ d�
 
 **Vì sao khó**: dữ liệu robot **không đồng nhất**: cảm biến khác (1 camera vs 3–4), cơ cấu chấp hành khác (điều khiển đầu kẹp vs điều khiển khớp), tần số điều khiển khác, cách chỉ định tác vụ khác (ảnh mục tiêu vs ngôn ngữ).
 
-**Ý tưởng then chốt**: coi robot là **mô hình hóa chuỗi đa phương thức**: ảnh + "nhặt cái thìa" → policy → hành động $[\Delta x, \Delta\theta, \Delta\text{grip}]$ có cùng hình dạng với ảnh + "mô tả cảnh" → VLM → câu trả lời. Token ngôn ngữ, ảnh, hành động ⇒ thừa hưởng mọi tiến bộ của mô hình chuỗi đa phương thức.
+**Ý tưởng then chốt**: coi robot là **mô hình hóa chuỗi đa phương thức**: ảnh + "nhặt cái thìa" → policy → hành động $`[\Delta x, \Delta\theta, \Delta\text{grip}]`$ có cùng hình dạng với ảnh + "mô tả cảnh" → VLM → câu trả lời. Token ngôn ngữ, ảnh, hành động ⇒ thừa hưởng mọi tiến bộ của mô hình chuỗi đa phương thức.
 
 ## 3. Thành phần 2: mô hình lớn
 
@@ -31,7 +31,7 @@ Transformer huấn luyện trên **800k quỹ đạo** OXE, cùng ý tưởng v�
 - **Mặt nạ nhân quả theo khối**: token tác vụ không nhìn token quan sát; token quan sát nhìn tác vụ và quan sát hiện tại/quá khứ, không nhìn tương lai.
 - **Readout token**: token giữ chỗ tóm tắt embedding, đưa vào đầu ra.
 - **Đầu hành động diffusion** (xử lý đa mode tốt hơn hẳn các lựa chọn khác).
-- Mục tiêu: **BC điều kiện mục tiêu** $\pi_\theta(a_t\mid s_t, s_g)$, $s_g$ là ảnh mục tiêu *hoặc* câu lệnh.
+- Mục tiêu: **BC điều kiện mục tiêu** $`\pi_\theta(a_t\mid s_t, s_g)`$, $`s_g`$ là ảnh mục tiêu *hoặc* câu lệnh.
 
 Quyết định thiết kế: (1) huấn luyện từ đầu, phần lớn tham số trong transformer ("nhìn lại, có lẽ không phải ý hay nhất"); (2) **căn chỉnh hành động kẹp** giữa các bộ dữ liệu (OXE có 4 quy ước: 1 mở/0 đóng, đảo ngược, delta ±1, liên tục) về một quy ước, vì thất bại sớm đều do kẹp.
 
@@ -46,7 +46,7 @@ Diffusion transformer tiền huấn luyện trên ~1.700 giờ (gồm OXE), tinh
 ### 3.4 Thêm tri thức internet: VLM → VLA
 OXE vẫn "tí hon" so với dữ liệu LLM/VLM. **LLaVA** đặt token ảnh trước token chữ trong một lượt self-attention. Câu hỏi: **coi hành động robot cũng như một chuỗi token được không?**
 
-VLM → VLA: cùng encoder, cùng từ vựng, **cùng trọng số, tinh chỉnh trên dữ liệu robot**; hành động token hóa (256 bin, ghi đè token ít dùng, L07) → `"1 128 91 241 5 101 127"` → giải token → $[\Delta x,\Delta y,\Delta z,\Delta\theta,\text{grip}]$. Huấn luyện bằng cross-entropy token tiếp theo. Ví dụ: **RT-2** (55B, co-train với dữ liệu web, làm theo lệnh chưa từng có trong dữ liệu robot), **OpenVLA** (7B, mã nguồn mở, thắng RT-2-X).
+VLM → VLA: cùng encoder, cùng từ vựng, **cùng trọng số, tinh chỉnh trên dữ liệu robot**; hành động token hóa (256 bin, ghi đè token ít dùng, L07) → `"1 128 91 241 5 101 127"` → giải token → $`[\Delta x,\Delta y,\Delta z,\Delta\theta,\text{grip}]`$. Huấn luyện bằng cross-entropy token tiếp theo. Ví dụ: **RT-2** (55B, co-train với dữ liệu web, làm theo lệnh chưa từng có trong dữ liệu robot), **OpenVLA** (7B, mã nguồn mở, thắng RT-2-X).
 
 ## 4. Mẹo huấn luyện VLA (cho dự án nhóm, áp dụng cả cho world model)
 
