@@ -8,25 +8,25 @@
 
 Bốn mục tiêu của khóa:
 1. **Nắm vững nền tảng**: imitation learning, reinforcement learning, policy learning.
-2. **Kỹ năng thực hành**: triển khai trong mô phỏng và trên robot thật.
-3. **Mô hình tiên phong**: foundation model cho robot (VLA, world model).
-4. **Thiết kế hệ thống**: pipeline có thể mở rộng cho nhận thức, điều khiển, suy luận.
+2. **Kỹ năng thực hành**: triển khai trong simulation và trên robot thật.
+3. **Model tiên phong**: foundation model cho robot (VLA, world model).
+4. **Thiết kế hệ thống**: pipeline có thể mở rộng cho nhận thức, điều khiển, reasoning.
 
-Cách học ở ETH: mỗi tuần một bài giảng + thảo luận 3 paper (một nhóm trình bày và bảo vệ, một nhóm đóng vai "reviewer khó tính"), 4 bài tập cá nhân (PyTorch, Control & MDP, Imitation, RL) trên cánh tay SO-100/SO-101 mô phỏng, rồi dự án nhóm trên đội 50 robot SO-101 thật. Điểm: thuyết trình paper 20%, bài tập 40%, dự án 40%. Lời khuyên của giảng viên: *mạng nơ-ron cần thời gian để huấn luyện, đừng để đến đêm trước hạn nộp.*
+Cách học ở ETH: mỗi tuần một bài giảng + thảo luận 3 paper (một nhóm trình bày và bảo vệ, một nhóm đóng vai "reviewer khó tính"), 4 bài tập cá nhân (PyTorch, Control & MDP, Imitation, RL) trên cánh tay SO-100/SO-101 simulation, rồi dự án nhóm trên đội 50 robot SO-101 thật. Điểm: thuyết trình paper 20%, bài tập 40%, dự án 40%. Lời khuyên của giảng viên: *neural network cần thời gian để train, đừng để đến đêm trước hạn nộp.*
 
 ## 2. Robot trong lịch sử: từ "sense–plan–act" đến học từ dữ liệu
 
-**Shakey (SRI/Stanford, 1966)** là robot đầu tiên tự **lập kế hoạch** thay vì chạy kịch bản: camera để phân tích cảnh, cảm biến chạm, vòng lặp **sense → plan → act**. Thuật toán tìm đường A\* ra đời chính để phục vụ Shakey, và nó có thể "nghĩ" hàng chục phút cho một bước đi.
+**Shakey (SRI/Stanford, 1966)** là robot đầu tiên tự **planning** thay vì chạy kịch bản: camera để phân tích cảnh, sensor chạm, vòng lặp **sense → plan → act**. Thuật toán tìm đường A\* ra đời chính để phục vụ Shakey, và nó có thể "nghĩ" hàng chục phút cho một bước đi.
 
-**Robot công nghiệp (1970–1990)** dùng cùng triết lý: cảm nhận → lập kế hoạch hình học trên bản đồ đã biết → thực thi rất chính xác. Thành công rực rỡ trong nhà máy lắp ráp ô tô, nhưng chỉ vì môi trường được **cấu trúc hoàn toàn**. Chúng là các máy trạng thái "mù", không thích nghi khi có gì thay đổi.
+**Robot công nghiệp (1970–1990)** dùng cùng triết lý: cảm nhận → planning hình học trên bản đồ đã biết → thực thi rất chính xác. Thành công rực rỡ trong nhà máy lắp ráp ô tô, nhưng chỉ vì môi trường được **cấu trúc hoàn toàn**. Chúng là các máy state "mù", không thích nghi khi có gì thay đổi.
 
-**Khi ước lượng trạng thái thất bại**: tại DARPA Robotics Challenge 2015, các robot đắt tiền nhất vẫn ngã vì chúng giả định biết gần như hoàn hảo trạng thái thế giới. Lệch vài cm là thảm họa. Mục tiêu của khóa: **vượt qua giả định "thế giới đóng"** bằng thuật toán học từ dữ liệu.
+**Khi estimate state thất bại**: tại DARPA Robotics Challenge 2015, các robot đắt tiền nhất vẫn ngã vì chúng giả định biết gần như hoàn hảo state thế giới. Lệch vài cm là thảm họa. Mục tiêu của khóa: **vượt qua giả định "thế giới đóng"** bằng thuật toán học từ dữ liệu.
 
 ## 3. Nghịch lý Moravec (1988)
 
-> Suy luận cấp cao (cờ vua, toán) lại dễ với máy; kỹ năng cảm giác–vận động mà một đứa trẻ làm dễ dàng lại cực khó.
+> Reasoning cấp cao (cờ vua, toán) lại dễ với máy; kỹ năng cảm giác–vận động mà một đứa trẻ làm dễ dàng lại cực khó.
 
-Lý do: không có "internet" nào chứa dữ liệu *cách cầm chai và uống nước*. Ví dụ từ chính giảng viên: robot PR2 năm 2019 ước lượng tư thế cầm cốc từ đám mây điểm, trượt quai và… bóp nát cái cốc.
+Lý do: không có "internet" nào chứa dữ liệu *cách cầm chai và uống nước*. Ví dụ từ chính giảng viên: robot PR2 năm 2019 estimate tư thế cầm cốc từ đám mây điểm, trượt quai và… bóp nát cái cốc.
 
 ## 4. Định nghĩa Robot Learning
 
@@ -38,52 +38,52 @@ Robot learning là giao của **Robotics** (thế giới vật lý, giải pháp
 |---|---|
 | Nhận thức (perception) | Imitation learning (L03) |
 | Điều khiển (control) | Reinforcement learning (L04–L05) |
-| | Học động lực học / world model (L08) |
-| | Học biểu diễn (L06–L07, L09) |
+| | Học dynamics / world model (L08) |
+| | Representation learning (L06–L07, L09) |
 
-**Câu hỏi thảo luận trong lớp:** máy rửa bát, robot phẫu thuật da Vinci, ChatGPT trên điện thoại, cái nào là robot? Máy rửa bát thay đổi thế giới vật lý (là robot nhưng không học); ChatGPT không có thân thể; da Vinci là điều khiển từ xa, không tự chủ. Robot learning muốn cả ba: độ tin cậy của đồ gia dụng, sự khéo léo của robot phẫu thuật, và khả năng suy luận của foundation model.
+**Câu hỏi thảo luận trong lớp:** máy rửa bát, robot phẫu thuật da Vinci, ChatGPT trên điện thoại, cái nào là robot? Máy rửa bát thay đổi thế giới vật lý (là robot nhưng không học); ChatGPT không có thân thể; da Vinci là teleoperation, không tự chủ. Robot learning muốn cả ba: độ tin cậy của đồ gia dụng, sự khéo léo của robot phẫu thuật, và khả năng reasoning của foundation model.
 
 ## 5. Vì sao đến giờ mới bùng nổ?
 
-- **Phần cứng đã có từ lâu**: năm 2007 robot PR1 (Stanford) đã dọn phòng được, nhưng **bằng điều khiển từ xa**. Thiếu là "bộ não", không phải cơ khí. "Một nền tảng robot không có bộ não chỉ là con rối."
+- **Phần cứng đã có từ lâu**: năm 2007 robot PR1 (Stanford) đã dọn phòng được, nhưng **bằng teleoperation**. Thiếu là "bộ não", không phải cơ khí. "Một nền tảng robot không có bộ não chỉ là con rối."
 - **Phần cứng mới rẻ và đa dạng**: humanoid thương mại (Unitree, Figure, 1X, Agility…), GPU mạnh.
-- **Quy mô dữ liệu đã thay đổi AI**: thời gian một người đọc hết tập huấn luyện ≈ **2 năm** (ImageNet), **60 năm** (GPT-2), **90.000 năm** (Llama 3). Robotics chưa có dữ liệu ở quy mô này. Đây là nút thắt số một.
+- **Quy mô dữ liệu đã thay đổi AI**: thời gian một người đọc hết tập train ≈ **2 năm** (ImageNet), **60 năm** (GPT-2), **90.000 năm** (Llama 3). Robotics chưa có dữ liệu ở quy mô này. Đây là nút thắt số một.
 
 ## 6. Robot learning ở thời foundation model
 
-Ý tưởng: coi điều khiển robot là **mô hình hóa chuỗi đa phương thức**. Ảnh, chữ và hành động đều là token; một transformer dự đoán token hành động tiếp theo, giống LLM dự đoán từ tiếp theo.
+Ý tưởng: coi điều khiển robot là **sequence modeling đa phương thức**. Ảnh, chữ và action đều là token; một transformer dự đoán token action tiếp theo, giống LLM dự đoán từ tiếp theo.
 
 ```
-[ảnh camera] [“nhặt quả táo đỏ”] [trạng thái khớp]  →  Transformer  →  [a_t, a_{t+1}, …, a_{t+H}]
+[ảnh camera] [“nhặt quả táo đỏ”] [joint state]  →  Transformer  →  [a_t, a_{t+1}, …, a_{t+H}]
 ```
 
 Bốn khác biệt khiến công thức NLP không áp dụng thẳng cho robot (nhắc lại ở L09):
 1. **Dữ liệu khan hiếm, đắt**.
-2. **Không đồng nhất**: mỗi robot có cảm biến, không gian hành động, tần số điều khiển khác nhau.
-3. **Thời gian thực**: không thể chờ một phút để API trả về hành động tiếp theo.
+2. **Không đồng nhất**: mỗi robot có sensor, action space, tần số điều khiển khác nhau.
+3. **Thời gian thực**: không thể chờ một phút để API trả về action tiếp theo.
 4. **Đánh giá tốn kém**: thử trên robot thật mất hàng giờ.
 
 ## 7. Hai cách học chính và điểm khác biệt với ML thường
 
 | | Imitation Learning (L03) | Reinforcement Learning (L04–05) |
 |---|---|---|
-| Tín hiệu học | Demo chuyên gia: cặp (o, a) | Hàm thưởng r(s, a) |
-| Bài toán | Học có giám sát | Tối ưu qua thử–sai |
-| Ưu | Đơn giản, ổn định | Có thể vượt chuyên gia, tự sửa lỗi |
-| Nhược | Cần demo tốt, sai số tích lũy | Cần nhiều tương tác, thiết kế thưởng khó |
+| Tín hiệu học | Demo expert: cặp (o, a) | Reward function r(s, a) |
+| Bài toán | Supervised learning | Tối ưu qua thử–sai |
+| Ưu | Đơn giản, ổn định | Có thể vượt expert, tự sửa lỗi |
+| Nhược | Cần demo tốt, compounding error | Cần nhiều tương tác, thiết kế reward khó |
 
-**Dữ liệu robot không i.i.d.** Phân loại nhầm ảnh mèo thành chó không làm con mèo thay đổi; nhưng robot chọn sai hành động thì **thế giới thay đổi** và quan sát tiếp theo khác hẳn. Đây là gốc rễ của nhiều khó khăn trong cả khóa.
+**Dữ liệu robot không i.i.d.** Classification nhầm ảnh mèo thành chó không làm con mèo thay đổi; nhưng robot chọn sai action thì **thế giới thay đổi** và observation tiếp theo khác hẳn. Đây là gốc rễ của nhiều khó khăn trong cả khóa.
 
 ## 8. Lộ trình khóa
 
 | Tuần | Bài | Câu hỏi trung tâm |
 |---|---|---|
 | 2 | L02 Control & MDP | Robot chuyển động thế nào? Mô tả bài toán quyết định ra sao? |
-| 3 | L03 Imitation | Bắt chước chuyên gia thế nào cho đúng? |
+| 3 | L03 Imitation | Bắt chước expert thế nào cho đúng? |
 | 4–5 | L04–L05 RL | Tối ưu hành vi qua thử–sai? |
-| 6–7 | L06–L07 | Biểu diễn phân phối hành động đa mode, chuỗi dài? |
-| 8 | L08 World models | Học mô hình thế giới để tưởng tượng và lập kế hoạch? |
-| 9–10 | L09–L10 | Policy tổng quát (VLA), suy luận, test-time compute |
+| 6–7 | L06–L07 | Biểu diễn distribution action multi-modal, chuỗi dài? |
+| 8 | L08 World models | Học world model để tưởng tượng và planning? |
+| 9–10 | L09–L10 | Policy tổng quát (VLA), reasoning, test-time compute |
 | 11 | L11 | Còn gì chưa giải được, và làm nghiên cứu thế nào? |
 
 ## 🧠 Tự kiểm tra
@@ -94,9 +94,9 @@ Bốn khác biệt khiến công thức NLP không áp dụng thẳng cho robot 
 
 <details><summary>Gợi ý đáp án</summary>
 
-1. Không gian liên tục nhiều chiều, tiếp xúc khó mô hình hóa, không có dữ liệu internet về vận động, cần phản hồi thời gian thực.
-2. Nhà máy là môi trường cấu trúc, biết trước bản đồ; bếp thì vật thể lạ, thay đổi liên tục, ước lượng trạng thái không hoàn hảo.
-3. Hành động quyết định trạng thái kế tiếp → phân phối đầu vào phụ thuộc chính policy → lỗi tích lũy.
+1. Không gian liên tục nhiều chiều, tiếp xúc khó modeling, không có dữ liệu internet về vận động, cần phản hồi thời gian thực.
+2. Nhà máy là môi trường cấu trúc, biết trước bản đồ; bếp thì vật thể lạ, thay đổi liên tục, estimate state không hoàn hảo.
+3. Action quyết định state kế tiếp → distribution input phụ thuộc chính policy → compounding error.
 4. Dữ liệu khan hiếm; dữ liệu không đồng nhất giữa robot; yêu cầu thời gian thực; đánh giá đắt.
 </details>
 

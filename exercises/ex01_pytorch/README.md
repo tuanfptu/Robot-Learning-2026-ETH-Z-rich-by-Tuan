@@ -7,7 +7,7 @@
 |---|---|---|
 | 1 | `standardize`, `pairwise_sq_distances`, `rotation_2d` | tensor, broadcasting, SO(2) (L02) |
 | 2 | `linear_regression_grad_manual`, `..._autograd` | đạo hàm tay vs autograd |
-| 3 | `MLP`, `train_classifier` | `nn.Module`, Adam, cross-entropy, vòng lặp huấn luyện |
+| 3 | `MLP`, `train_classifier` | `nn.Module`, Adam, cross-entropy, vòng lặp train |
 | 4 | `SwiGLU` | khối feed-forward của LLaMA/Gemma (và nhiều VLA) |
 
 ## Lý thuyết cần nhớ
@@ -23,5 +23,5 @@ python exercises/ex01_pytorch/solution.py
 ```
 
 ## Mở rộng (giống phần video của homework gốc)
-1. Vẽ đường loss train/test khi huấn luyện MLP trên MNIST (`torchvision.datasets.MNIST`).
+1. Vẽ đường loss train/test khi training MLP trên MNIST (`torchvision.datasets.MNIST`).
 2. Thay khối MLP trong một ViT nhỏ bằng SwiGLU; chạy 3 seed mỗi biến thể, báo cáo mean ± std. Khác biệt có ý nghĩa thống kê không?
