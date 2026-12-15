@@ -10,12 +10,12 @@
 
 | | Policy / VLA | World model |
 |---|---|---|
-| Câu hỏi | "Ở trạng thái $s_t$ với mục tiêu g, làm gì?" | "Ở $s_t$, làm $a_t$, điều gì xảy ra tiếp?" |
-| Mô hình | $\pi(a_t\mid s_t, g)$ | $p(s_{t+1}\mid s_t, a_t)$ (có bộ nhớ: $p(s_{t+1}\mid s_t,a_t,h_t)$) |
+| Câu hỏi | "Ở trạng thái $`s_t`$ với mục tiêu g, làm gì?" | "Ở $`s_t`$, làm $`a_t`$, điều gì xảy ra tiếp?" |
+| Mô hình | $`\pi(a_t\mid s_t, g)`$ | $`p(s_{t+1}\mid s_t, a_t)`$ (có bộ nhớ: $`p(s_{t+1}\mid s_t,a_t,h_t)`$) |
 
 Vì sao cần: chạy N rollout **trong tưởng tượng**, chấm điểm, chỉ thực thi kế hoạch tốt nhất, khám phá nhiều giả thuyết với chi phí một lần thử thật.
 
-World model là **mô phỏng học được từ dữ liệu**: engine vật lý viết tay chỉ đúng với hiện tượng được mô hình hóa; world model học từ mọi dữ liệu (quỹ đạo robot, video người/internet), nhưng bị giới hạn bởi dữ liệu. **Phải có điều kiện theo hành động**: mô hình text→video $p(\text{video}\mid\text{text})$ **không** phải world model.
+World model là **mô phỏng học được từ dữ liệu**: engine vật lý viết tay chỉ đúng với hiện tượng được mô hình hóa; world model học từ mọi dữ liệu (quỹ đạo robot, video người/internet), nhưng bị giới hạn bởi dữ liệu. **Phải có điều kiện theo hành động**: mô hình text→video $`p(\text{video}\mid\text{text})`$ **không** phải world model.
 
 ## 2. Họ 1: world model điều kiện hành động trong không gian pixel
 
@@ -28,24 +28,26 @@ Giới hạn: mất mát L2 ⇒ ảnh mờ (trung bình hóa bất định); l�
 ## 3. Họ 2: world model điều kiện hành động trong không gian ẩn
 
 Nén quan sát thành biến ẩn, làm động lực học và lập kế hoạch ở đó, **huấn luyện policy hoàn toàn trong tưởng tượng**:
-$$z_t = \mathrm{enc}_\phi(o_t),\quad z_{t+1}\sim p(z_{t+1}\mid z_t,a_t,h_t),\quad a_t = \pi(z_t,h_t)$$
+```math
+z_t = \mathrm{enc}_\phi(o_t),\quad z_{t+1}\sim p(z_{t+1}\mid z_t,a_t,h_t),\quad a_t = \pi(z_t,h_t)
+```
 
 **World Models (Ha & Schmidhuber 2018)**: ba mô-đun
 - **V** (VAE): nhận thức → z.
-- **M** (MDN-RNN): $p(z_{t+1}\mid a_t,z_t,h_t)$ dạng **hỗn hợp Gauss** cho trạng thái tiếp theo đa mode.
+- **M** (MDN-RNN): $`p(z_{t+1}\mid a_t,z_t,h_t)`$ dạng **hỗn hợp Gauss** cho trạng thái tiếp theo đa mode.
 - **C** (controller): một tầng tuyến tính, huấn luyện bằng **CMA-ES** (tiến hóa, không gradient).
 
 Giải đua xe và VizDoom từ pixel, huấn luyện thuần trong tưởng tượng.
 
-**Vấn đề trôi**: VAE huấn luyện tách khỏi RNN, và **không có prior** $p(z_t\mid h_t)$. Khi tưởng tượng không có quan sát thật, RNN nuôi lại bằng z "ảo giác" của chính nó ⇒ lỗi chồng lỗi ⇒ tưởng tượng trôi xa thực tế.
+**Vấn đề trôi**: VAE huấn luyện tách khỏi RNN, và **không có prior** $`p(z_t\mid h_t)`$. Khi tưởng tượng không có quan sát thật, RNN nuôi lại bằng z "ảo giác" của chính nó ⇒ lỗi chồng lỗi ⇒ tưởng tượng trôi xa thực tế.
 
 **RSSM (PlaNet, Hafner et al. 2019)**: tách trạng thái ẩn thành:
-- **Đường tất định** $h_t = f(h_{t-1}, z_{t-1}, a_{t-1})$: mang bộ nhớ, **không bao giờ lấy mẫu** ⇒ không bị nhiễu làm hỏng.
-- **Đường ngẫu nhiên** $z_t$: nắm bất định về trạng thái hiện tại.
+- **Đường tất định** $`h_t = f(h_{t-1}, z_{t-1}, a_{t-1})`$: mang bộ nhớ, **không bao giờ lấy mẫu** ⇒ không bị nhiễu làm hỏng.
+- **Đường ngẫu nhiên** $`z_t`$: nắm bất định về trạng thái hiện tại.
 
-Hai phân phối: **posterior** $q(z_t\mid h_t, o_t)$ (huấn luyện, dùng quan sát thật) và **prior** $p(z_t\mid h_t)$ (tưởng tượng, chỉ cần $h_t$). Mất mát **KL(q‖p)** buộc prior khớp posterior ⇒ z tưởng tượng ở trong vùng mô hình hiểu.
+Hai phân phối: **posterior** $`q(z_t\mid h_t, o_t)`$ (huấn luyện, dùng quan sát thật) và **prior** $`p(z_t\mid h_t)`$ (tưởng tượng, chỉ cần $`h_t`$). Mất mát **KL(q‖p)** buộc prior khớp posterior ⇒ z tưởng tượng ở trong vùng mô hình hiểu.
 
-**Dreamer V1 (2020)**: PlaNet vẫn chạy CEM lại từ đầu mỗi bước (đắt). Dreamer **khấu hao việc lập kế hoạch vào một actor-critic**: tưởng tượng rollout, **lan truyền ngược qua động lực học RSSM khả vi** để huấn luyện actor $\pi(h_t,z_t)$ và critic $v(h_t,z_t)$. Khi triển khai chỉ chạy policy.
+**Dreamer V1 (2020)**: PlaNet vẫn chạy CEM lại từ đầu mỗi bước (đắt). Dreamer **khấu hao việc lập kế hoạch vào một actor-critic**: tưởng tượng rollout, **lan truyền ngược qua động lực học RSSM khả vi** để huấn luyện actor $`\pi(h_t,z_t)`$ và critic $`v(h_t,z_t)`$. Khi triển khai chỉ chạy policy.
 
 **DayDreamer**: cùng thuật toán trên robot thật: **1 giờ** tương tác thật → chó robot tự học đi từ đầu.
 
@@ -79,7 +81,9 @@ Cosmos: 8× không gian + 8× thời gian = 512× ⇒ 51.200 → ~100 token.
 ## 6. Họ 5: JEPA
 
 "Có thật cần dự đoán pixel?" **Joint-Embedding Predictive Architecture** dự đoán **embedding** của khung tiếp theo, không có decoder:
-$$z_t = \mathrm{enc}(o_t),\quad\hat z_{t+1} = \mathrm{pred}(z_t,a_t),\quad\mathcal L = \|\hat z_{t+1} - \mathrm{enc}(o_{t+1})\|^2$$
+```math
+z_t = \mathrm{enc}(o_t),\quad\hat z_{t+1} = \mathrm{pred}(z_t,a_t),\quad\mathcal L = \Vert \hat z_{t+1} - \mathrm{enc}(o_{t+1})\Vert ^2
+```
 Rẻ, không phí năng lực cho pixel. **Bẫy: sụp biểu diễn** (encoder ánh xạ mọi khung về cùng một vector ⇒ mất mát = 0). Ba cách chống:
 - **Encoder target EMA** (bản sao chậm, V-JEPA 2);
 - **Encoder tiền huấn luyện đóng băng** (DINO-WM);

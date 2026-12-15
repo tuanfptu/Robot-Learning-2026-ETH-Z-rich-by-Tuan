@@ -35,12 +35,12 @@ Muốn chạy mô phỏng robot thật như bài tập gốc của ETH (MuJoCo, 
 ## 3. Năm công thức dùng đi dùng lại trong cả khóa
 
 1. **Maximum likelihood (MLE)**: học tham số θ sao cho dữ liệu có xác suất cao nhất
-   $\theta^* = \arg\max_\theta \sum_i \log p_\theta(y_i \mid x_i)$.
+   $`\theta^* = \arg\max_\theta \sum_i \log p_\theta(y_i \mid x_i)`$.
    Với Gaussian phương sai cố định, MLE ⇔ tối thiểu MSE. Với phân phối rời rạc, MLE ⇔ cross-entropy.
-2. **Kỳ vọng và ước lượng Monte Carlo**: $\mathbb{E}_{x\sim p}[f(x)] \approx \frac1N\sum_i f(x_i)$.
+2. **Kỳ vọng và ước lượng Monte Carlo**: $`\mathbb{E}_{x\sim p}[f(x)] \approx \frac1N\sum_i f(x_i)`$.
 3. **Log-derivative trick** (cốt lõi của policy gradient):
-   $\nabla_\theta \mathbb{E}_{x\sim p_\theta}[f(x)] = \mathbb{E}_{x\sim p_\theta}[f(x)\nabla_\theta \log p_\theta(x)]$.
-4. **Phương trình Bellman**: $Q(s,a) = r(s,a) + \gamma\, \mathbb{E}_{s'}[\max_{a'} Q(s',a')]$.
-5. **KL divergence**: $D_{KL}(p\|q) = \mathbb{E}_p[\log p - \log q] \ge 0$, dùng trong VAE, PPO/TRPO, RLHF.
+   $`\nabla_\theta \mathbb{E}_{x\sim p_\theta}[f(x)] = \mathbb{E}_{x\sim p_\theta}[f(x)\nabla_\theta \log p_\theta(x)]`$.
+4. **Phương trình Bellman**: $`Q(s,a) = r(s,a) + \gamma\, \mathbb{E}_{s'}[\max_{a'} Q(s',a')]`$.
+5. **KL divergence**: $`D_{KL}(p\Vert q) = \mathbb{E}_p[\log p - \log q] \ge 0`$, dùng trong VAE, PPO/TRPO, RLHF.
 
 Nếu bạn hiểu cả năm dòng trên, bạn đã sẵn sàng.

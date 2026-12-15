@@ -95,7 +95,9 @@ Mỗi cột đổi cấu trúc tường minh lấy tính tổng quát.
 **Lý thuyết** (Li et al. 2024): mọi bài toán giải được trong T bước tính toán có thể giải bằng transformer kích thước cố định sinh O(T) token suy luận. Một lượt chạy có độ sâu tính toán cố định (số tầng); sinh token trung gian "trải" thêm tính toán lúc chạy.
 
 **Best-of-N** (dạng đơn giản nhất):
-$$a^* = \arg\max_{a^{(i)}\sim\pi(\cdot\mid o),\ i=1..N}\ V(o, a^{(i)})$$
+```math
+a^* = \arg\max_{a^{(i)}\sim\pi(\cdot\mid o),\ i=1..N}\ V(o, a^{(i)})
+```
 Có lợi khi policy đủ đa dạng (mode tốt có xác suất > 0) và bộ kiểm chứng tốt. Rủi ro: bộ kiểm chứng sai ⇒ "hack" bộ kiểm chứng.
 
 ## 7. Chain-of-thought và vì sao cần mô hình lớn
@@ -109,9 +111,13 @@ CoT prompting (Wei et al.): viết ví dụ có lời giải từng bước ⇒ 
 Mô hình suy luận lớn (DeepSeek-R1) "nghĩ" lộn xộn, tự nghi ngờ ("Khoan, nếu…"), xét nhiều cách hiểu: nó **học suy luận bằng RL trên kết quả kiểm chứng được**, không bắt chước người.
 
 **GRPO** (Group Relative Policy Optimization, Shao et al. 2024): họ hàng của PPO, nhưng **bỏ critic** (critic cho chuỗi token đắt và khó học). Với mỗi câu hỏi q, lấy G rollout, tính advantage **tương đối trong nhóm**:
-$$\hat A_i = \frac{r_i - \mu_r}{\sigma_r}$$
-$$\mathcal L = \frac1G\sum_{i=1}^G\min\big(\rho_i\hat A_i,\ \mathrm{clip}(\rho_i,1\pm\varepsilon)\hat A_i\big) - \beta\,\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})$$
-($\rho_i = \pi_\theta/\pi_{\text{old}}$, $r_i$ thưởng nhị phân: đúng/sai, đúng định dạng.) **Không cần reward model, value function hay nhãn người.**
+```math
+\hat A_i = \frac{r_i - \mu_r}{\sigma_r}
+```
+```math
+\mathcal L = \frac1G\sum_{i=1}^G\min\big(\rho_i\hat A_i,\ \mathrm{clip}(\rho_i,1\pm\varepsilon)\hat A_i\big) - \beta\,\mathrm{KL}(\pi_\theta\Vert \pi_{\text{ref}})
+```
+($`\rho_i = \pi_\theta/\pi_{\text{old}}`$, $`r_i`$ thưởng nhị phân: đúng/sai, đúng định dạng.) **Không cần reward model, value function hay nhãn người.**
 
 *Ví dụ:* "Tàu đi 60 dặm trong 90 phút, vận tốc trung bình?" 5 rollout: 3 đúng (40 mph, r=1), 2 sai (r=0) ⇒ μ = 0.6, σ ≈ 0.49 ⇒ đúng: Â ≈ +0.82, sai: Â ≈ −1.22.
 

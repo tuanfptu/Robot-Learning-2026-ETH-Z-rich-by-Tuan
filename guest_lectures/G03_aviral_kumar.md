@@ -24,7 +24,7 @@ Số liệu: đạt tỉ lệ treo áo ngang ALOHA Unleashed với **5 giờ** d
 
 ## Post-training: Policy-Agnostic RL (PA-RL)
 Khó làm RL với diffusion/flow/transformer policy (không đạo hàm dễ qua chuỗi khử nhiễu, hành động được lấy mẫu). Giải pháp tách hai bước:
-1. **Tối ưu chính các "hạt" hành động** theo Q: lấy K hành động, giữ M có Q cao nhất, rồi leo gradient theo $\nabla_a Q(s,a)$.
+1. **Tối ưu chính các "hạt" hành động** theo Q: lấy K hành động, giữ M có Q cao nhất, rồi leo gradient theo $`\nabla_a Q(s,a)`$.
 2. **Chưng cất** các hành động đã tối ưu trở lại policy bằng mất mát maximum likelihood thông thường.
 RL diễn ra trên hành động, không trên policy ⇒ không phụ thuộc loại policy. Kết quả: **tinh chỉnh OpenVLA tự động trên WidowX thật trong 40 phút**, không demo.
 

@@ -97,4 +97,4 @@ SOLUTION=1 pytest exercises/ex02_control_mdp      # chấm lời giải mẫu
 
 ## Đóng góp
 
-Thấy sai sót? Mở issue hoặc PR. Ghi chép viết bằng Markdown, công thức dùng LaTeX `$...$` (GitHub hiển thị được).
+Thấy sai sót? Mở issue hoặc PR. Ghi chép viết bằng Markdown, công thức viết theo cú pháp GitHub: trong dòng dùng `` $`x^2`$ `` (dấu đô la + dấu backtick), công thức riêng dòng dùng khối ```` ```math ````. Tránh `$...$` trần vì GitHub hay hiển thị lỗi khi công thức chứa `_`, `*`, `\{` hoặc `|`.

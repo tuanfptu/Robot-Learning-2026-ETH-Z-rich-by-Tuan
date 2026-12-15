@@ -7,18 +7,22 @@
 ## 1. Mô hình tự hồi quy và RNN
 
 Quy tắc chuỗi: mọi phân phối đồng thời phân tích thành tích các điều kiện:
-$$p_\theta(x) = \prod_{t=1}^T p_\theta(x_t\mid x_{1:t-1})$$
+```math
+p_\theta(x) = \prod_{t=1}^T p_\theta(x_t\mid x_{1:t-1})
+```
 
-**RNN** (state-of-the-art đến ~2016): trạng thái ẩn $h_t = f(h_{t-1}, x_t)$ tóm tắt lịch sử. Ba điểm yếu:
+**RNN** (state-of-the-art đến ~2016): trạng thái ẩn $`h_t = f(h_{t-1}, x_t)`$ tóm tắt lịch sử. Ba điểm yếu:
 1. **Phụ thuộc xa**: gradient phải đi qua mọi bước, bùng nổ/triệt tiêu (LSTM đỡ nhưng không giải quyết).
 2. **Khó song song** (đệ quy).
-3. **Nút cổ chai kích thước cố định**: toàn bộ lịch sử ép vào h. Đường đi đến token đầu tiên dài $O(n)$.
+3. **Nút cổ chai kích thước cố định**: toàn bộ lịch sử ép vào h. Đường đi đến token đầu tiên dài $`O(n)`$.
 
 ## 2. Attention
 
 Thay đệ quy bằng attention ⇒ **đường đi O(1)** giữa hai vị trí bất kỳ (Vaswani et al. 2017).
-$$\mathrm{Attention}(Q,K,V) = \mathrm{softmax}\Big(\frac{QK^\top}{\sqrt d}\Big)V,\qquad \text{output}_i = \sum_j a_{ij}v_j$$
-Trực giác: **tra từ điển mềm, khả vi**: lấy mọi value, trộn theo mức khớp giữa key và query. Mô hình học cả biểu diễn lẫn chiến lược tìm kiếm. Chia $\sqrt d$ để tích vô hướng không quá lớn làm softmax bão hòa. **Multi-head**: nhiều đầu song song, mỗi đầu học một kiểu quan hệ.
+```math
+\mathrm{Attention}(Q,K,V) = \mathrm{softmax}\Big(\frac{QK^\top}{\sqrt d}\Big)V,\qquad \text{output}_i = \sum_j a_{ij}v_j
+```
+Trực giác: **tra từ điển mềm, khả vi**: lấy mọi value, trộn theo mức khớp giữa key và query. Mô hình học cả biểu diễn lẫn chiến lược tìm kiếm. Chia $`\sqrt d`$ để tích vô hướng không quá lớn làm softmax bão hòa. **Multi-head**: nhiều đầu song song, mỗi đầu học một kiểu quan hệ.
 
 **Positional encoding**: attention là phép toán trên tập hợp ("robot nhặt thìa" = "thìa nhặt robot" nếu không có thứ tự).
 - **Tuyệt đối** (Vaswani): cộng vector cố định PE(i). Kém khi chuỗi dài hơn lúc huấn luyện.
@@ -33,7 +37,9 @@ Thiết kế cho dịch máy ⇒ **encoder–decoder**:
 - **Cross-attention**: query từ decoder, key/value từ encoder.
 
 **Huấn luyện = teacher forcing**: đưa token đúng trước đó vào, tối đa likelihood token tiếp theo; một lượt chạy tính cả T mất mát (RNN cần T lượt):
-$$\mathcal L = -\frac1T\sum_t\log p_\theta(x_t\mid x_{1:t-1})$$
+```math
+\mathcal L = -\frac1T\sum_t\log p_\theta(x_t\mid x_{1:t-1})
+```
 
 Khối transformer (pre-norm): `x = x + MHA(LN(x)); x = x + MLP(LN(x))`.
 
@@ -45,7 +51,7 @@ Ký tự (từ vựng nhỏ, chuỗi dài) vs từ (chuỗi ngắn, nhưng gặp
 
 Kỹ thuật giúp mở rộng: **decoder-only**, BPE mức byte, RoPE, **FlashAttention** (bộ nhớ O(n) nhờ chia ô trong SRAM). GPT-1 (tiền huấn luyện + tinh chỉnh) → GPT-2 (**zero-shot**) → GPT-3 (175B, **in-context learning** xuất hiện nhờ quy mô). Đây chính là **Bitter Lesson** (Sutton 2019): phương pháp mở rộng theo tính toán thắng phương pháp thiết kế tay.
 
-**Chinchilla** (Hoffmann et al. 2022): với ngân sách tính toán C ≈ 6ND, tăng mô hình N và dữ liệu D **ngang nhau** ($N^*, D^*\propto C^{0.5}$), khoảng **20 token mỗi tham số**. Dự đoán được loss của mô hình lớn từ các lần chạy nhỏ. LLaMA-3 cố ý huấn luyện quá mức tối ưu tính toán vì phục vụ mô hình nhỏ cho hàng triệu người dùng rẻ hơn.
+**Chinchilla** (Hoffmann et al. 2022): với ngân sách tính toán C ≈ 6ND, tăng mô hình N và dữ liệu D **ngang nhau** ($`N^*, D^*\propto C^{0.5}`$), khoảng **20 token mỗi tham số**. Dự đoán được loss của mô hình lớn từ các lần chạy nhỏ. LLaMA-3 cố ý huấn luyện quá mức tối ưu tính toán vì phục vụ mô hình nhỏ cho hàng triệu người dùng rẻ hơn.
 
 ## 6. Mở rộng sang ảnh: VLM
 
@@ -54,8 +60,10 @@ Kỹ thuật giúp mở rộng: **decoder-only**, BPE mức byte, RoPE, **FlashA
 Ba cách ghép ảnh và ngôn ngữ:
 - **CLIP** (Radford et al. 2021): hai tháp (ViT + text transformer), học **tương phản** trên N cặp ảnh–chữ (ma trận cosine, nhiệt độ τ, InfoNCE đối xứng) ⇒ ảnh "táo" và chữ "táo" nằm gần nhau. (SigLIP: thay softmax bằng sigmoid từng cặp.)
 - **LLaVA / early fusion**: encoder CLIP đóng băng → MLP nối → **đặt token ảnh trước token chữ** → một lượt self-attention trong LLM; tinh chỉnh bằng dữ liệu hội thoại có ảnh.
-- **Flamingo / late fusion**: encoder ảnh đóng băng → perceiver resampler → khối **gated cross-attention** chèn vào mỗi tầng LLM, cổng $\tanh(\alpha)$ khởi tạo α = 0 nên ban đầu là LLM thuần rồi mở dần:
-$$x \leftarrow x + \tanh(\alpha)\cdot\text{x-attn}(Q,K,V)$$
+- **Flamingo / late fusion**: encoder ảnh đóng băng → perceiver resampler → khối **gated cross-attention** chèn vào mỗi tầng LLM, cổng $`\tanh(\alpha)`$ khởi tạo α = 0 nên ban đầu là LLM thuần rồi mở dần:
+```math
+x \leftarrow x + \tanh(\alpha)\cdot\text{x-attn}(Q,K,V)
+```
 - **Đa phương thức gốc** (Gemini, GPT-4o): huấn luyện mọi phương thức cùng lúc từ đầu, linh hoạt nhất, đắt nhất.
 
 ## 7. Robot là mô hình hóa chuỗi đa phương thức
@@ -68,9 +76,11 @@ Cùng chiến lược như mọi phương thức: token hóa, đưa vào cùng k
 - **Chèn vào từ vựng LLM** bằng cách ghi đè 256 token ít dùng nhất; huấn luyện bằng cross-entropy token tiếp theo.
 
 ### 7.2 Action chunking (ACT, Zhao et al. 2023)
-Dự đoán k hành động tương lai cùng lúc $\pi(a_{t:t+k}\mid o_t)$, thực thi chunk, rồi hỏi lại. Mượt vì cả k bước được lên kế hoạch cùng nhau. Chunk dài (100 bước ở 50 Hz cho ALOHA hai tay ⇒ 14×100 = 1400 giá trị mỗi lượt) khiến robot "mù" 2 giây ⇒ **temporal ensembling**: hỏi lại mỗi bước, giữ các dự đoán chồng lấn, trộn với trọng số giảm mũ:
-$$w_i = \exp(-m\cdot i),\qquad \hat a_t = \frac{\sum_i w_i a_t^{(i)}}{\sum_i w_i}$$
-(trong ACT gốc, $i = 0$ là dự đoán *cũ nhất*.) Vừa mượt vừa phản ứng nhanh. ACT xuất sắc ở tác vụ khéo léo dung sai nhỏ (lắp pin).
+Dự đoán k hành động tương lai cùng lúc $`\pi(a_{t:t+k}\mid o_t)`$, thực thi chunk, rồi hỏi lại. Mượt vì cả k bước được lên kế hoạch cùng nhau. Chunk dài (100 bước ở 50 Hz cho ALOHA hai tay ⇒ 14×100 = 1400 giá trị mỗi lượt) khiến robot "mù" 2 giây ⇒ **temporal ensembling**: hỏi lại mỗi bước, giữ các dự đoán chồng lấn, trộn với trọng số giảm mũ:
+```math
+w_i = \exp(-m\cdot i),\qquad \hat a_t = \frac{\sum_i w_i a_t^{(i)}}{\sum_i w_i}
+```
+(trong ACT gốc, $`i = 0`$ là dự đoán *cũ nhất*.) Vừa mượt vừa phản ứng nhanh. ACT xuất sắc ở tác vụ khéo léo dung sai nhỏ (lắp pin).
 
 ### 7.3 Vấn đề tần số cao và FAST
 VLA tự hồi quy gãy ở tần số điều khiển cao: các token liên tiếp tương quan rất mạnh → thông tin biên gần bằng 0 → mô hình **chép token hành động trước** và không học được kỹ năng (với bin đơn giản, hiệu năng giảm khi vượt ~5 Hz). Cần nén, như subword cho ngôn ngữ.

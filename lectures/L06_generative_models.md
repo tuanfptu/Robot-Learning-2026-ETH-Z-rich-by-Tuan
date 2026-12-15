@@ -4,20 +4,22 @@
 >
 > Video: Lecture 6 (playlist) · Bài tập: [ex06_generative_policy](../exercises/ex06_generative_policy/) · Khách mời: [Cheng Chi](../guest_lectures/G05_cheng_chi.md) (tác giả Diffusion Policy)
 
-**Động lực** (từ L03): hành vi người **đa mode**; policy MSE tất định lấy trung bình các mode và thất bại. Ta cần học **cả phân phối** $p(a\mid o)$ và **lấy mẫu** từ nó.
+**Động lực** (từ L03): hành vi người **đa mode**; policy MSE tất định lấy trung bình các mode và thất bại. Ta cần học **cả phân phối** $`p(a\mid o)`$ và **lấy mẫu** từ nó.
 
 ## 1. Autoencoder → VAE
 
-**Autoencoder**: encoder nén $z = f_\phi(x)$, decoder tái tạo $x' = g_\theta(z)$, mất mát $\|x - g_\theta(f_\phi(x))\|^2$. Tự giám sát; nút cổ chai buộc học đặc trưng hữu ích. Giới hạn: không gian ẩn không có cấu trúc; z tất định ⇒ **không sinh được dữ liệu mới**.
+**Autoencoder**: encoder nén $`z = f_\phi(x)`$, decoder tái tạo $`x' = g_\theta(z)`$, mất mát $`\Vert x - g_\theta(f_\phi(x))\Vert ^2`$. Tự giám sát; nút cổ chai buộc học đặc trưng hữu ích. Giới hạn: không gian ẩn không có cấu trúc; z tất định ⇒ **không sinh được dữ liệu mới**.
 
-**VAE**: encoder xuất **phân phối** $q_\phi(z\mid x) = \mathcal N(\mu,\sigma^2)$, điều chuẩn về prior $p(z) = \mathcal N(0,I)$. Tối đa **ELBO**:
-$$\log p_\theta(x) \ge \underbrace{-\mathrm{KL}\big(q_\phi(z\mid x)\,\|\,p(z)\big)}_{\text{điều chuẩn}} + \underbrace{\mathbb E_{q_\phi(z\mid x)}[\log p_\theta(x\mid z)]}_{\text{tái tạo}}$$
-Lúc sinh: lấy $z\sim p(z)$, giải mã (không cần encoder).
+**VAE**: encoder xuất **phân phối** $`q_\phi(z\mid x) = \mathcal N(\mu,\sigma^2)`$, điều chuẩn về prior $`p(z) = \mathcal N(0,I)`$. Tối đa **ELBO**:
+```math
+\log p_\theta(x) \ge \underbrace{-\mathrm{KL}\big(q_\phi(z\mid x)\,\Vert \,p(z)\big)}_{\text{điều chuẩn}} + \underbrace{\mathbb E_{q_\phi(z\mid x)}[\log p_\theta(x\mid z)]}_{\text{tái tạo}}
+```
+Lúc sinh: lấy $`z\sim p(z)`$, giải mã (không cần encoder).
 
 ### Mẹo reparameterization
-Lấy mẫu không khả vi. Viết lại $z = \mu_\phi(x) + \sigma_\phi(x)\odot\epsilon$, $\epsilon\sim\mathcal N(0,I)$: tính ngẫu nhiên nằm ngoài, gradient chảy vào μ, σ.
-- **Ước lượng score-function (= REINFORCE ở L05)**: $\nabla_\phi\mathbb E_{q_\phi}[f(z)] = \mathbb E[f(z)\nabla_\phi\log q_\phi(z\mid x)]$: chỉ biết mẫu tốt hay xấu, không biết dịch μ, σ hướng nào ⇒ **phương sai cao**.
-- **Reparameterization**: $\mathbb E_\epsilon[\nabla_\phi f(\mu_\phi + \sigma_\phi\epsilon)]$: gradient của decoder chỉ hướng cho encoder ⇒ **phương sai thấp**. (SAC dùng đúng mẹo này.)
+Lấy mẫu không khả vi. Viết lại $`z = \mu_\phi(x) + \sigma_\phi(x)\odot\epsilon`$, $`\epsilon\sim\mathcal N(0,I)`$: tính ngẫu nhiên nằm ngoài, gradient chảy vào μ, σ.
+- **Ước lượng score-function (= REINFORCE ở L05)**: $`\nabla_\phi\mathbb E_{q_\phi}[f(z)] = \mathbb E[f(z)\nabla_\phi\log q_\phi(z\mid x)]`$: chỉ biết mẫu tốt hay xấu, không biết dịch μ, σ hướng nào ⇒ **phương sai cao**.
+- **Reparameterization**: $`\mathbb E_\epsilon[\nabla_\phi f(\mu_\phi + \sigma_\phi\epsilon)]`$: gradient của decoder chỉ hướng cho encoder ⇒ **phương sai thấp**. (SAC dùng đúng mẹo này.)
 
 ### Các kiểu thất bại của VAE
 - **Posterior collapse**: decoder quá mạnh mô hình hóa thẳng p(x), phớt lờ z.
@@ -27,10 +29,14 @@ Lấy mẫu không khả vi. Viết lại $z = \mu_\phi(x) + \sigma_\phi(x)\odot
 
 ## 2. VQ-VAE: không gian ẩn rời rạc
 
-Thay z liên tục bằng **codebook** $C = \{e_1,\dots,e_K\}$, encoder "cam kết" với mã gần nhất:
-$$z_q(x) = e_k,\quad k = \arg\min_j\|z_e(x) - e_j\|$$
-argmin không khả vi ⇒ **straight-through estimator**: $z_q = z_e + \mathrm{sg}[z_q - z_e]$ (sg = stop-gradient: đồng nhất khi chạy xuôi, gradient 0 khi chạy ngược). Mất mát:
-$$\mathcal L = \underbrace{\|x - D(z_q)\|^2}_{\text{tái tạo}} + \underbrace{\|\mathrm{sg}(z_e) - e_k\|^2}_{\text{codebook}} + \beta\underbrace{\|z_e - \mathrm{sg}(e_k)\|^2}_{\text{cam kết}}$$
+Thay z liên tục bằng **codebook** $`C = \{e_1,\dots,e_K\}`$, encoder "cam kết" với mã gần nhất:
+```math
+z_q(x) = e_k,\quad k = \arg\min_j\Vert z_e(x) - e_j\Vert 
+```
+argmin không khả vi ⇒ **straight-through estimator**: $`z_q = z_e + \mathrm{sg}[z_q - z_e]`$ (sg = stop-gradient: đồng nhất khi chạy xuôi, gradient 0 khi chạy ngược). Mất mát:
+```math
+\mathcal L = \underbrace{\Vert x - D(z_q)\Vert ^2}_{\text{tái tạo}} + \underbrace{\Vert \mathrm{sg}(z_e) - e_k\Vert ^2}_{\text{codebook}} + \beta\underbrace{\Vert z_e - \mathrm{sg}(e_k)\Vert ^2}_{\text{cam kết}}
+```
 Sinh **hai giai đoạn**: mã hóa dữ liệu thành chuỗi chỉ số, học prior tự hồi quy (transformer) trên chỉ số, rồi lấy mẫu và giải mã.
 
 Giới hạn: **codebook collapse** (chỉ vài mã được dùng; FSQ là một cách sửa); phải chọn K trước. Ứng dụng: token hóa ảnh/video (Cosmos, GAIA), **latent action** (LAPA, Genie), rời rạc hóa hành động cho VLA.
@@ -39,34 +45,48 @@ Giới hạn: **codebook collapse** (chỉ vài mã được dùng; FSQ là mộ
 
 "Mô hình hóa đầy đủ phân phối liên tục, không có nút cổ chai."
 
-**Thuận (thêm nhiễu)**, với lịch nhiễu $\beta_i$:
-$$x_{i+1} = \sqrt{1-\beta_{i+1}}\,x_i + \sqrt{\beta_{i+1}}\,\epsilon_i$$
-Đặt $\alpha_i = 1-\beta_i$, $\bar\alpha_i = \prod_{j\le i}\alpha_j$ ⇒ "dịch chuyển tức thời" từ $x_0$ đến mức nhiễu bất kỳ:
-$$x_i = \sqrt{\bar\alpha_i}\,x_0 + \sqrt{1-\bar\alpha_i}\,\epsilon$$
+**Thuận (thêm nhiễu)**, với lịch nhiễu $`\beta_i`$:
+```math
+x_{i+1} = \sqrt{1-\beta_{i+1}}\,x_i + \sqrt{\beta_{i+1}}\,\epsilon_i
+```
+Đặt $`\alpha_i = 1-\beta_i`$, $`\bar\alpha_i = \prod_{j\le i}\alpha_j`$ ⇒ "dịch chuyển tức thời" từ $`x_0`$ đến mức nhiễu bất kỳ:
+```math
+x_i = \sqrt{\bar\alpha_i}\,x_0 + \sqrt{1-\bar\alpha_i}\,\epsilon
+```
 
-**Ngược**: $p(x_{i-1}\mid x_i)$ không tính được ⇒ **dự đoán nhiễu đã thêm**, một mục tiêu hồi quy Gauss dễ.
+**Ngược**: $`p(x_{i-1}\mid x_i)`$ không tính được ⇒ **dự đoán nhiễu đã thêm**, một mục tiêu hồi quy Gauss dễ.
 
 **Mục tiêu**: ELBO của VAE kéo dài T bước; vì các phân phối đều Gauss cùng phương sai, mỗi KL rút gọn thành L2 giữa các mean ⇒ **mất mát đơn giản** (DDPM, Ho et al. 2020):
-$$\mathcal L_{\text{simple}} = \mathbb E_{i,\epsilon}\big\|\epsilon - \epsilon_\theta(x_i, i)\big\|^2$$
+```math
+\mathcal L_{\text{simple}} = \mathbb E_{i,\epsilon}\big\Vert \epsilon - \epsilon_\theta(x_i, i)\big\Vert ^2
+```
 
-**Lấy mẫu DDPM**: từ $x_T\sim\mathcal N(0,I)$, với i = T…1:
-$$x_{i-1} = \frac{1}{\sqrt{\alpha_i}}\Big(x_i - \frac{1-\alpha_i}{\sqrt{1-\bar\alpha_i}}\epsilon_\theta(x_i,i)\Big) + \sigma_i z$$
-Nhiễu tiêm lại giữ đa dạng (nếu tất định hoàn toàn, mẫu sụp về trung bình). Mỗi bước = một bước theo **score** $\nabla\log p$ + nhiễu Langevin. **Chậm** (~1000 bước), tệ cho điều khiển thời gian thực.
+**Lấy mẫu DDPM**: từ $`x_T\sim\mathcal N(0,I)`$, với i = T…1:
+```math
+x_{i-1} = \frac{1}{\sqrt{\alpha_i}}\Big(x_i - \frac{1-\alpha_i}{\sqrt{1-\bar\alpha_i}}\epsilon_\theta(x_i,i)\Big) + \sigma_i z
+```
+Nhiễu tiêm lại giữ đa dạng (nếu tất định hoàn toàn, mẫu sụp về trung bình). Mỗi bước = một bước theo **score** $`\nabla\log p`$ + nhiễu Langevin. **Chậm** (~1000 bước), tệ cho điều khiển thời gian thực.
 
 **DDIM**: tất định, ít bước (~20). Ước lượng ảnh sạch rồi tái nhiễu tất định:
-$$\hat x_0 = \frac{x_i - \sqrt{1-\bar\alpha_i}\,\epsilon_\theta}{\sqrt{\bar\alpha_i}},\qquad x_{i-1} = \sqrt{\bar\alpha_{i-1}}\,\hat x_0 + \sqrt{1-\bar\alpha_{i-1}}\,\epsilon_\theta$$
+```math
+\hat x_0 = \frac{x_i - \sqrt{1-\bar\alpha_i}\,\epsilon_\theta}{\sqrt{\bar\alpha_i}},\qquad x_{i-1} = \sqrt{\bar\alpha_{i-1}}\,\hat x_0 + \sqrt{1-\bar\alpha_{i-1}}\,\epsilon_\theta
+```
 Tách số bước huấn luyện khỏi số bước suy luận.
 
 **Điều kiện hóa: classifier-free guidance (CFG)**: ngẫu nhiên bỏ điều kiện c khi huấn luyện (một mạng học cả có/không điều kiện), khi suy luận trộn:
-$$\hat\epsilon = \epsilon_\theta(x,t,\varnothing) + w\big(\epsilon_\theta(x,t,c) - \epsilon_\theta(x,t,\varnothing)\big)$$
+```math
+\hat\epsilon = \epsilon_\theta(x,t,\varnothing) + w\big(\epsilon_\theta(x,t,c) - \epsilon_\theta(x,t,\varnothing)\big)
+```
 w lớn → bám điều kiện chặt hơn, ít đa dạng hơn.
 
 ## 4. Diffusion Policy (Chi et al. 2023)
 
-**Khử nhiễu chuỗi hành động thay vì ảnh.** Huấn luyện DDPM, suy luận DDIM, quan sát $O_t$ đưa vào bộ dự đoán nhiễu:
-$$\mathcal L = \mathrm{MSE}\big(\epsilon^k,\ \epsilon_\theta(O_t, A_t^0 + \epsilon^k, k)\big)$$
-- $O_t$ chỉ mã hóa **một lần** trước K bước khử nhiễu (hiệu quả).
-- Bộ dự đoán nhiễu: **1D temporal U-Net** với **FiLM** ($a\cdot x + b$) đưa quan sát vào, hoặc biến thể transformer dùng cross-attention.
+**Khử nhiễu chuỗi hành động thay vì ảnh.** Huấn luyện DDPM, suy luận DDIM, quan sát $`O_t`$ đưa vào bộ dự đoán nhiễu:
+```math
+\mathcal L = \mathrm{MSE}\big(\epsilon^k,\ \epsilon_\theta(O_t, A_t^0 + \epsilon^k, k)\big)
+```
+- $`O_t`$ chỉ mã hóa **một lần** trước K bước khử nhiễu (hiệu quả).
+- Bộ dự đoán nhiễu: **1D temporal U-Net** với **FiLM** ($`a\cdot x + b`$) đưa quan sát vào, hoặc biến thể transformer dùng cross-attention.
 - Dự đoán chunk hành động, thực thi một phần, dự đoán lại (receding horizon).
 
 Xử lý đa mode rất tốt, nhưng là **specialist** (tuyệt với một tác vụ, khó mở rộng đa tác vụ). Hướng mở rộng: **DiT-Block Policy** (Dasari, Mees et al. 2025) thay cross-attention bằng **AdaLN-zero**, ổn định, mở rộng được với dữ liệu và kích thước, làm được tác vụ hai tay dài 1500+ bước (cắt sushi); **Octo** (L09) dùng đầu diffusion.
@@ -75,10 +95,14 @@ Xử lý đa mode rất tốt, nhưng là **specialist** (tuyệt với một t�
 
 "Sao phải phá dữ liệu bằng lịch nhiễu? Kẻ **đường thẳng** từ nhiễu đến dữ liệu."
 
-Học **trường vận tốc** $v_\theta(x_t, t)$ đưa $\epsilon\sim\mathcal N(0,I)$ thành $x_0\sim p(x_0)$ (Lipman et al. 2023):
-$$x_t = (1-t)\,\epsilon + t\,x_0,\quad t\in[0,1]$$
-$$\text{Huấn luyện: } \mathcal L = \mathbb E\big\|v_\theta(x_t,t) - (x_0 - \epsilon)\big\|^2,\qquad\text{Suy luận (Euler): } x_{t+\Delta t} = x_t + v_\theta(x_t,t)\Delta t$$
-Vận tốc đích $x_0 - \epsilon$ **không đổi theo t** (không cần lịch). Đường thẳng ⇒ ít bước tích phân ⇒ hiện là lựa chọn mặc định cho sinh ảnh và hành động robot.
+Học **trường vận tốc** $`v_\theta(x_t, t)`$ đưa $`\epsilon\sim\mathcal N(0,I)`$ thành $`x_0\sim p(x_0)`$ (Lipman et al. 2023):
+```math
+x_t = (1-t)\,\epsilon + t\,x_0,\quad t\in[0,1]
+```
+```math
+\text{Huấn luyện: } \mathcal L = \mathbb E\big\Vert v_\theta(x_t,t) - (x_0 - \epsilon)\big\Vert ^2,\qquad\text{Suy luận (Euler): } x_{t+\Delta t} = x_t + v_\theta(x_t,t)\Delta t
+```
+Vận tốc đích $`x_0 - \epsilon`$ **không đổi theo t** (không cần lịch). Đường thẳng ⇒ ít bước tích phân ⇒ hiện là lựa chọn mặc định cho sinh ảnh và hành động robot.
 
 **Rectified flow**: các cặp (nhiễu, dữ liệu) ghép ngẫu nhiên cho đường thẳng **cắt nhau**, buộc trường học được phải cong. Sửa: huấn luyện một lần, dùng chính flow đó sinh các cặp ghép đôi, huấn luyện lại ⇒ quỹ đạo "gỡ rối", thẳng hơn, ít bước hơn.
 
@@ -112,7 +136,7 @@ Vận tốc đích $x_0 - \epsilon$ **không đổi theo t** (không cần lịc
 2. Score-function chỉ có tín hiệu vô hướng f(z); reparameterization có gradient ∇f theo z.
 3. Cho gradient đi thẳng qua argmin như thể nó là hàm đồng nhất.
 4. MSE ở mỗi mức nhiễu = score matching; lấy mẫu ngẫu nhiên khám phá các mode khác nhau.
-5. $x_0 - \epsilon$; đường thẳng có vận tốc không đổi.
+5. $`x_0 - \epsilon`$; đường thẳng có vận tốc không đổi.
 6. 500 ms/lần, không (trừ khi chunk dài). DDIM ít bước, flow matching, chưng cất (consistency policy).
 </details>
 
