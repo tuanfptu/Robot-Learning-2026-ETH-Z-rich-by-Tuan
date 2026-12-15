@@ -24,8 +24,8 @@ RUN_SLOW=1 pytest exercises/ex05_policy_gradient    # thêm bài huấn luyện 
 ```
 
 ## Câu hỏi suy nghĩ
-1. Tắt baseline (`use_baseline=False`) trong REINFORCE. Phương sai đường học thay đổi thế nào? Vì sao baseline không làm lệch gradient?
+1. Tắt baseline (`use_baseline=False`) trong REINFORCE. Variance đường học thay đổi thế nào? Vì sao baseline không làm lệch gradient?
 2. Thử `lam` = 0, 0.95, 1.0 trong PPO. Liên hệ với đánh đổi bias–variance.
 3. Đặt `clip_eps` rất lớn (ví dụ 10) và tăng `epochs` lên 20. Điều gì xảy ra? (gợi ý: vì sao cần trust region)
-4. Code này coi trạng thái bị cắt ở 500 bước là kết thúc. Sửa để bootstrap `V(final_obs)` khi `trunc`. Có cải thiện không?
+4. Code này coi state bị cắt ở 500 bước là kết thúc. Sửa để bootstrap `V(final_obs)` khi `trunc`. Có cải thiện không?
 5. Vì sao PPO là on-policy nhưng vẫn cho phép nhiều epoch trên cùng một batch?

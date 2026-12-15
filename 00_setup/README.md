@@ -20,7 +20,7 @@ pip install -r requirements.txt
 SOLUTION=1 pytest exercises -q
 ```
 
-Muốn chạy mô phỏng robot thật như bài tập gốc của ETH (MuJoCo, cánh tay SO-100/SO-101) thì cài thêm `pip install mujoco` và làm theo [repo gốc](https://github.com/mees-robot-learning-course/ethz-course-2026).
+Muốn chạy simulation robot thật như bài tập gốc của ETH (MuJoCo, cánh tay SO-100/SO-101) thì cài thêm `pip install mujoco` và làm theo [repo gốc](https://github.com/mees-robot-learning-course/ethz-course-2026).
 
 ## 2. Kiến thức nền cần có (và ôn ở đâu)
 
@@ -28,16 +28,16 @@ Muốn chạy mô phỏng robot thật như bài tập gốc của ETH (MuJoCo, 
 |---|---|---|
 | Đại số tuyến tính | ma trận, nghịch đảo, giả nghịch đảo, trị riêng, phép quay 2D/3D | 3Blue1Brown "Essence of Linear Algebra" |
 | Giải tích | đạo hàm riêng, gradient, quy tắc chuỗi, Jacobian | bất kỳ giáo trình Giải tích 2 |
-| Xác suất | kỳ vọng, phương sai, Gaussian, log-likelihood, KL divergence, Bayes | chương 2–3 sách *Deep Learning* (Goodfellow) |
-| Học máy | hồi quy, phân loại, overfitting, train/val/test, SGD/Adam | [ex01](../exercises/ex01_pytorch/) |
-| PyTorch | tensor, autograd, `nn.Module`, vòng lặp huấn luyện | [ex01](../exercises/ex01_pytorch/) |
+| Probability | kỳ vọng, variance, Gaussian, log-likelihood, KL divergence, Bayes | chương 2–3 sách *Deep Learning* (Goodfellow) |
+| Machine learning | regression, classification, overfitting, train/val/test, SGD/Adam | [ex01](../exercises/ex01_pytorch/) |
+| PyTorch | tensor, autograd, `nn.Module`, vòng lặp train | [ex01](../exercises/ex01_pytorch/) |
 
 ## 3. Năm công thức dùng đi dùng lại trong cả khóa
 
-1. **Maximum likelihood (MLE)**: học tham số θ sao cho dữ liệu có xác suất cao nhất
+1. **Maximum likelihood (MLE)**: học tham số θ sao cho dữ liệu có probability cao nhất
    $`\theta^* = \arg\max_\theta \sum_i \log p_\theta(y_i \mid x_i)`$.
-   Với Gaussian phương sai cố định, MLE ⇔ tối thiểu MSE. Với phân phối rời rạc, MLE ⇔ cross-entropy.
-2. **Kỳ vọng và ước lượng Monte Carlo**: $`\mathbb{E}_{x\sim p}[f(x)] \approx \frac1N\sum_i f(x_i)`$.
+   Với Gaussian variance cố định, MLE ⇔ tối thiểu MSE. Với distribution rời rạc, MLE ⇔ cross-entropy.
+2. **Kỳ vọng và Monte Carlo estimate**: $`\mathbb{E}_{x\sim p}[f(x)] \approx \frac1N\sum_i f(x_i)`$.
 3. **Log-derivative trick** (cốt lõi của policy gradient):
    $`\nabla_\theta \mathbb{E}_{x\sim p_\theta}[f(x)] = \mathbb{E}_{x\sim p_\theta}[f(x)\nabla_\theta \log p_\theta(x)]`$.
 4. **Phương trình Bellman**: $`Q(s,a) = r(s,a) + \gamma\, \mathbb{E}_{s'}[\max_{a'} Q(s',a')]`$.

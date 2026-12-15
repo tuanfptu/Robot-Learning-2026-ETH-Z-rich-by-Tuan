@@ -86,14 +86,14 @@ SOLUTION=1 pytest exercises/ex02_control_mdp      # chấm lời giải mẫu
                        Suy luận & test-time scaling (L10) → Vấn đề mở (L11)
 ```
 
-Ý tưởng xuyên suốt: **robot learning = học một hàm π(a | o, ℓ) ánh xạ quan sát o (ảnh, trạng thái khớp) và lệnh ngôn ngữ ℓ thành hành động a**, sao cho robot làm được nhiều việc trong thế giới thật. Mọi bài giảng đều trả lời một câu hỏi: *lấy tín hiệu học từ đâu* (demo người, phần thưởng, video, internet) và *biểu diễn π bằng mô hình gì* (MLP, diffusion, transformer, VLM).
+Ý tưởng xuyên suốt: **robot learning = học một hàm π(a | o, ℓ) ánh xạ observation o (ảnh, joint state) và lệnh ngôn ngữ ℓ thành action a**, sao cho robot làm được nhiều việc trong thế giới thật. Mọi bài giảng đều trả lời một câu hỏi: *lấy tín hiệu học từ đâu* (demo người, reward, video, internet) và *biểu diễn π bằng model gì* (MLP, diffusion, transformer, VLM).
 
 ---
 
 ## Ghi chú về nguồn
 
 - Tên và thứ tự bài giảng, danh sách khách mời lấy theo lịch chính thức của khóa ETH 2026. Nội dung ghi chép được biên soạn lại từ các chủ đề đó và từ các paper gốc (trích dẫn trong từng bài), nên cách trình bày có thể khác slide gốc. Nếu bạn xem video và thấy chỗ nào khác, hãy sửa trực tiếp file ghi chép.
-- Bài tập trong repo là **bản viết lại độc lập, chạy bằng NumPy/PyTorch/Gymnasium trên CPU**, không cần MuJoCo hay robot thật. Bài tập gốc của ETH (dùng mô phỏng SO-100/SO-101 trên MuJoCo) nằm ở repo của khóa; xem [exercises/README.md](exercises/README.md) để biết bài nào tương ứng.
+- Bài tập trong repo là **bản viết lại độc lập, chạy bằng NumPy/PyTorch/Gymnasium trên CPU**, không cần MuJoCo hay robot thật. Bài tập gốc của ETH (dùng simulation SO-100/SO-101 trên MuJoCo) nằm ở repo của khóa; xem [exercises/README.md](exercises/README.md) để biết bài nào tương ứng.
 
 ## Đóng góp
 
